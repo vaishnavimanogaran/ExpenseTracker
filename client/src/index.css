@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --bg-2: #14141d;
+  --surface: #181822;
+  --surface-2: #20202d;
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #f4f4f7;
+  --muted: #9a9aab;
+  --red: #e50914;
+  --red-2: #ff3d4a;
+  --green: #46d369;
+  --amber: #f5a623;
+  --radius: 14px;
+  --grad-bg: radial-gradient(1200px 600px at 10% -10%, rgba(229, 9, 20, 0.22), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(123, 97, 255, 0.14), transparent 55%), var(--bg);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--red-2); outline-offset: 2px; }
+
+.btn {
+  padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 0.92rem;
+  transition: transform 0.15s, filter 0.15s, background 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: linear-gradient(135deg, var(--red), #b20710); color: #fff; box-shadow: 0 8px 24px rgba(229, 9, 20, 0.3); }
+.btn-primary:hover { filter: brightness(1.12); }
+.btn-ghost { background: var(--surface-2); border: 1px solid var(--line); }
+.btn-ghost:hover { background: #2a2a3a; }
+.btn-danger { background: rgba(229, 9, 20, 0.12); color: var(--red-2); border: 1px solid rgba(229, 9, 20, 0.35); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.field label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+.input, .select {
+  width: 100%; padding: 13px 14px; background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line); border-radius: 10px; transition: border-color 0.15s, background 0.15s;
+}
+.input:focus, .select:focus { outline: none; border-color: var(--red-2); background: rgba(255, 255, 255, 0.08); }
+.select option { background: var(--surface); }
+.error-text { color: var(--red-2); font-size: 0.85rem; margin-bottom: 12px; }
+
+.card { background: linear-gradient(160deg, var(--surface), var(--bg-2)); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.muted { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
