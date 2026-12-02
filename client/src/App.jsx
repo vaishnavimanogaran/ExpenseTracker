@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './App.css';
-import { load, save } from './utils';
+import { load, save } from './Utils';
 import AuthPage from './components/AuthPage';
 import Onboarding from './components/Onboarding';
 import Sidebar from './components/Sidebar';
