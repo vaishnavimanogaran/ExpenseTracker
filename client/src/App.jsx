@@ -50,7 +50,7 @@ export default function App() {
     const token = localStorage.getItem('et_token');
     if (!token) return;
 
-    const socket = io('http://localhost:5000', { auth: { token } });
+    const socket = io('https://expensetracker-ygp4.onrender.com', { auth: { token } });
     socketRef.current = socket;
 
     socket.on('connect', () => setSocketConnected(true));

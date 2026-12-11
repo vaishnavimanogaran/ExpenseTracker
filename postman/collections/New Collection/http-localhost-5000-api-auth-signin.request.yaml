@@ -1,7 +1,7 @@
 $kind: http-request
-name: http://localhost:5000/api/auth/signin
+name: https://expensetracker-ygp4.onrender.com/api/auth/signin
 description: ""
-url: http://localhost:5000/api/auth/signin
+url: https://expensetracker-ygp4.onrender.com/api/auth/signin
 method: POST
 body:
   type: json

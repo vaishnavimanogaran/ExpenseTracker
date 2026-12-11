@@ -1,4 +1,4 @@
-const BASE = 'http://localhost:5000/api';
+const BASE = 'https://expensetracker-ygp4.onrender.com/api';
 
 const token = () => localStorage.getItem('et_token');
 
