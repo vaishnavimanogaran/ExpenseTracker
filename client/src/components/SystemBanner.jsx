@@ -1,4 +1,4 @@
-import { fmt } from '../utils';
+import { fmt } from '../Utils';
 
 export default function SystemBanner({ spent, budget, currency }) {
   const pct = budget ? (spent / budget) * 100 : 0;

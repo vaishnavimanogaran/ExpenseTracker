@@ -7,7 +7,9 @@ router.get('/', auth, async (req, res) => {
   try {
     const profile = await Profile.findOne({ user: req.user.id });
     if (!profile) return res.status(404).json({ message: 'Profile not found' });
-    res.json(profile);
+    const obj = profile.toObject();
+    obj.categoryBudgets = Object.fromEntries(profile.categoryBudgets || []);
+    res.json(obj);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
@@ -16,13 +18,15 @@ router.get('/', auth, async (req, res) => {
 // POST /api/profile  (create or update)
 router.post('/', auth, async (req, res) => {
   try {
-    const { currency, salary, budget, savingsPct, focus } = req.body;
+    const { currency, salary, budget, savingsPct, focus, categoryBudgets } = req.body;
     const profile = await Profile.findOneAndUpdate(
       { user: req.user.id },
-      { currency, salary, budget, savingsPct, focus },
+      { currency, salary, budget, savingsPct, focus, categoryBudgets },
       { new: true, upsert: true, runValidators: true }
     );
-    res.json(profile);
+    const obj = profile.toObject();
+    obj.categoryBudgets = Object.fromEntries(profile.categoryBudgets || []);
+    res.json(obj);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }

@@ -2,6 +2,8 @@ const ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: '🏠' },
   { id: 'transactions', label: 'Transactions', icon: '💳' },
   { id: 'reports', label: 'Reports', icon: '📊' },
+  { id: 'ai', label: 'AI Advice', icon: '🤖' },
+  { id: 'alerts', label: 'Live Alerts', icon: '🔔' },
   { id: 'settings', label: 'Settings', icon: '⚙️' },
 ];
 

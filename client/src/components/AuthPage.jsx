@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import './AuthPage.css';
-import { load, save } from '../utils';
+import { api } from '../api';
 
-// NOTE: demo-only auth stored in localStorage. Replace with your backend API later.
 export default function AuthPage({ onAuth }) {
   const [mode, setMode] = useState('signin');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const isUp = mode === 'signup';
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setError('');
     const email = form.email.trim().toLowerCase();
@@ -20,16 +20,22 @@ export default function AuthPage({ onAuth }) {
     if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Enter a valid email address.');
     if (form.password.length < 6) return setError('Password must be at least 6 characters.');
 
-    const users = load('et_users', []);
-    if (isUp) {
-      if (users.some((u) => u.email === email)) return setError('This email already has an account. Sign in instead.');
-      const user = { name: form.name.trim(), email, password: btoa(form.password) };
-      save('et_users', [...users, user]);
-      onAuth({ name: user.name, email });
-    } else {
-      const user = users.find((u) => u.email === email && u.password === btoa(form.password));
-      if (!user) return setError('Email or password is incorrect.');
-      onAuth({ name: user.name, email });
+    setLoading(true);
+    try {
+      const data = isUp
+        ? await api.signup({ name: form.name.trim(), email, password: form.password })
+        : await api.signin({ email, password: form.password });
+
+      if (!data?.token || !data?.user) {
+        throw new Error('The server returned an invalid sign-in response. Please try again.');
+      }
+
+      localStorage.setItem('et_token', data.token);
+      onAuth(data.user);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -78,7 +84,7 @@ export default function AuthPage({ onAuth }) {
           </div>
 
           {error && <p className="error-text" role="alert">{error}</p>}
-          <button className="btn btn-primary">{isUp ? 'Create account' : 'Sign in'}</button>
+          <button className="btn btn-primary" disabled={loading}>{loading ? 'Please wait…' : isUp ? 'Create account' : 'Sign in'}</button>
 
           <p className="auth-switch">
             {isUp ? 'Already have an account?' : 'New to SpendWise?'}{' '}

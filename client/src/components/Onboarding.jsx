@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CURRENCIES, CATEGORIES, fmt } from '../utils';
+import { CURRENCIES, CATEGORIES, fmt } from '../Utils';
 
 const FOCUS = CATEGORIES.filter((c) => c.name !== 'Salary & Income');
 

@@ -1,0 +1,15 @@
+$kind: http-request
+name: http://localhost:5000/api/auth/signin
+description: ""
+url: http://localhost:5000/api/auth/signin
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"vaishnavi@gmail.com\",\r
+
+    \  \"password\": \"vais2008\"\r
+
+    }\r\n"
+order: 1000

@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { lastMonths, monthLabel, summarize, fmt, catOf, currentMonth } from '../utils';
+import { lastMonths, monthLabel, summarize, fmt, catOf, currentMonth, todayStr } from '../Utils';
 import SpendingChart from './SpendingChart';
 
 export default function Reports({ expenses, profile }) {
   const { currency, salary, budget } = profile;
   const months = lastMonths(6);
   const [sel, setSel] = useState(currentMonth());
+  const [exportFrom, setExportFrom] = useState('');
+  const [exportTo, setExportTo] = useState('');
+
   const data = months.map((m) => ({ m, ...summarize(expenses, m) }));
   const max = Math.max(budget, ...data.map((d) => d.spent), 1);
   const cur = summarize(expenses, sel);
@@ -14,18 +17,28 @@ export default function Reports({ expenses, profile }) {
   const rate = salary + cur.income ? Math.round((saved / (salary + cur.income)) * 100) : 0;
 
   const exportCsv = () => {
-    const rows = [['Date', 'Title', 'Type', 'Category', 'Amount'],
-      ...expenses.map((e) => [e.date, `"${e.title.replace(/"/g, '""')}"`, e.type, e.category, e.amount])];
+    let filtered = expenses;
+    if (exportFrom) filtered = filtered.filter((e) => e.date >= exportFrom);
+    if (exportTo) filtered = filtered.filter((e) => e.date <= exportTo);
+    if (!exportFrom && !exportTo) filtered = expenses.filter((e) => e.date.startsWith(sel));
+
+    const rows = [
+      ['Date', 'Title', 'Type', 'Category', 'Amount'],
+      ...filtered
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map((e) => [e.date, `"${e.title.replace(/"/g, '""')}"`, e.type, e.category, e.amount]),
+    ];
     const url = URL.createObjectURL(new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'expenses.csv' });
-    a.click(); URL.revokeObjectURL(url);
+    const label = exportFrom || exportTo ? `${exportFrom || 'start'}_to_${exportTo || 'today'}` : sel;
+    const a = Object.assign(document.createElement('a'), { href: url, download: `expenses_${label}.csv` });
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <>
       <div className="page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', flexWrap: 'wrap', gap: 12 }}>
         <div><h1>Reports</h1><p>See how your spending changes month to month.</p></div>
-        <button className="btn btn-ghost" onClick={exportCsv}>Download CSV</button>
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
@@ -65,6 +78,27 @@ export default function Reports({ expenses, profile }) {
             </div>
           )) : <div className="empty"><b>No spending in {monthLabel(sel)}</b></div>}
         </div>
+      </div>
+
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3>Export CSV</h3>
+        <p className="muted" style={{ fontSize: '0.85rem', marginBottom: 14 }}>
+          By default exports <b>{monthLabel(sel)}</b>. Set a date range to override.
+        </p>
+        <div className="filters" style={{ marginBottom: 14 }}>
+          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+            <label className="muted" style={{ fontSize: '0.8rem' }}>From date</label>
+            <input className="input" type="date" value={exportFrom} max={exportTo || todayStr()} onChange={(e) => setExportFrom(e.target.value)} />
+          </div>
+          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+            <label className="muted" style={{ fontSize: '0.8rem' }}>To date</label>
+            <input className="input" type="date" value={exportTo} min={exportFrom} max={todayStr()} onChange={(e) => setExportTo(e.target.value)} />
+          </div>
+          {(exportFrom || exportTo) && (
+            <button className="btn btn-ghost" style={{ alignSelf: 'flex-end' }} onClick={() => { setExportFrom(''); setExportTo(''); }}>Clear</button>
+          )}
+        </div>
+        <button className="btn btn-ghost" onClick={exportCsv}>⬇ Download CSV</button>
       </div>
     </>
   );

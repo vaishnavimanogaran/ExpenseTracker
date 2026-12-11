@@ -1,4 +1,4 @@
-import { catOf, fmt } from '../utils';
+import { catOf, fmt } from '../Utils';
 
 export default function SpendingChart({ byCat, currency }) {
   const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);

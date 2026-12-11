@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CATEGORIES, todayStr, lastMonths, monthLabel } from '../utils';
+import { CATEGORIES, todayStr, lastMonths, monthLabel } from '../Utils';
 import ExpenseCard from './ExpenseCard';
 
 /* ---------- Add / edit modal (exported, used from App.jsx) ---------- */
@@ -14,7 +14,7 @@ export function ExpenseForm({ initial, currency, onSave, onClose }) {
     e.preventDefault();
     if (!f.title.trim()) return setErr('Add a title.');
     if (!(Number(f.amount) > 0)) return setErr('Enter an amount greater than 0.');
-    onSave({ ...f, title: f.title.trim(), amount: Number(f.amount), id: initial?.id || Date.now() });
+    onSave({ ...f, title: f.title.trim(), amount: Number(f.amount), ...(initial?._id && { _id: initial._id }) });
   };
 
   return (
@@ -53,11 +53,22 @@ export default function Transactions({ expenses, currency, onAdd, onEdit, onDele
   const [cat, setCat] = useState('all');
   const [type, setType] = useState('all');
   const [month, setMonth] = useState('all');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
 
   const list = expenses
-    .filter((e) => (cat === 'all' || e.category === cat) && (type === 'all' || e.type === type) &&
-      (month === 'all' || e.date.startsWith(month)) && e.title.toLowerCase().includes(q.toLowerCase()))
+    .filter((e) => {
+      if (cat !== 'all' && e.category !== cat) return false;
+      if (type !== 'all' && e.type !== type) return false;
+      if (month !== 'all' && !e.date.startsWith(month)) return false;
+      if (from && e.date < from) return false;
+      if (to && e.date > to) return false;
+      if (q && !e.title.toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    })
     .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+  const clearDateRange = () => { setFrom(''); setTo(''); };
 
   return (
     <>
@@ -71,13 +82,26 @@ export default function Transactions({ expenses, currency, onAdd, onEdit, onDele
         <select className="select" value={type} onChange={(e) => setType(e.target.value)}>
           <option value="all">Income & expenses</option><option value="expense">Expenses</option><option value="income">Income</option>
         </select>
-        <select className="select" value={month} onChange={(e) => setMonth(e.target.value)}>
+        <select className="select" value={month} onChange={(e) => { setMonth(e.target.value); clearDateRange(); }}>
           <option value="all">All time</option>
           {lastMonths(12).reverse().map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
         </select>
       </div>
+      <div className="filters date-range-row">
+        <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <label className="muted" style={{ fontSize: '0.8rem' }}>From date</label>
+          <input className="input" type="date" value={from} max={to || todayStr()} onChange={(e) => { setFrom(e.target.value); setMonth('all'); }} />
+        </div>
+        <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <label className="muted" style={{ fontSize: '0.8rem' }}>To date</label>
+          <input className="input" type="date" value={to} min={from} max={todayStr()} onChange={(e) => { setTo(e.target.value); setMonth('all'); }} />
+        </div>
+        {(from || to) && (
+          <button className="btn btn-ghost" style={{ alignSelf: 'flex-end' }} onClick={clearDateRange}>Clear dates</button>
+        )}
+      </div>
       <div className="card">
-        {list.length ? list.map((t) => <ExpenseCard key={t.id} item={t} currency={currency} onEdit={onEdit} onDelete={onDelete} />) : (
+        {list.length ? list.map((t) => <ExpenseCard key={t._id} item={t} currency={currency} onEdit={onEdit} onDelete={onDelete} />) : (
           <div className="empty"><b>Nothing matches</b>Change the filters or add a transaction.
             <div><button className="btn btn-primary" onClick={onAdd} style={{ marginTop: 14 }}>Add transaction</button></div></div>
         )}

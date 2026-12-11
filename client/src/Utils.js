@@ -1,4 +1,9 @@
 // Shared helpers + constants (new file: src/utils.js)
+export const EXPENSE_CATEGORIES = [
+  'Food & Dining', 'Transport', 'Shopping', 'Bills & Utilities',
+  'Rent & Housing', 'Entertainment', 'Health', 'Education', 'Travel', 'Other',
+];
+
 export const CATEGORIES = [
   { name: 'Food & Dining', icon: '🍔', color: '#e50914' },
   { name: 'Transport', icon: '🚕', color: '#f5a623' },

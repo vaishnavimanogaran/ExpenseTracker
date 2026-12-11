@@ -7,6 +7,7 @@ const profileSchema = new mongoose.Schema({
   budget: { type: Number, default: 0 },
   savingsPct: { type: Number, default: 20 },
   focus: { type: [String], default: [] },
+  categoryBudgets: { type: Map, of: Number, default: {} },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Profile', profileSchema);

@@ -1,4 +1,4 @@
-import { catOf, fmt } from '../utils';
+import { catOf, fmt } from '../Utils';
 
 export default function ExpenseCard({ item, currency, onEdit, onDelete }) {
   const c = catOf(item.category);
@@ -14,7 +14,7 @@ export default function ExpenseCard({ item, currency, onEdit, onDelete }) {
       {onEdit && (
         <div className="tx-actions">
           <button className="icon-btn" onClick={() => onEdit(item)} aria-label="Edit">✏️</button>
-          <button className="icon-btn" onClick={() => onDelete(item.id)} aria-label="Delete">🗑️</button>
+          <button className="icon-btn" onClick={() => onDelete(item._id)} aria-label="Delete">🗑️</button>
         </div>
       )}
     </div>
